@@ -101,7 +101,7 @@
             "id" : 15,
             "separator": ":",
             "instance" : "redis"
-        }   
+        }
     },
     "VERSION" : "1.0"
 }
