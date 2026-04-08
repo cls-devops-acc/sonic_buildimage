@@ -1,0 +1,24 @@
+Source: iproute2
+Section: net
+Priority: optional
+Maintainer: SONiC Project <sonicproject@googlegroups.com>
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Build-Depends: bison,
+               debhelper-compat (= 13),
+               flex,
+               libcap-dev,
+               libelf-dev,
+               libmnl-dev,
+               linux-libc-dev,
+               pkgconf,
+               zlib1g-dev,
+
+Package: iproute2
+Priority: important
+Architecture: linux-any
+Depends: ${misc:Depends}, ${shlibs:Depends},
+Multi-Arch: foreign
+Description: networking and traffic control tools
+ The iproute2 suite is a collection of utilities for networking and
+ traffic control. Built from source for SONiC.
