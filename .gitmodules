@@ -147,3 +147,6 @@
 [submodule "platform/alpinevs"]
 	path = platform/alpinevs
 	url = https://github.com/sonic-net/sonic-alpine/
+[submodule "src/iproute2/iproute2"]
+	path = src/iproute2/iproute2
+	url = https://github.com/iproute2/iproute2.git

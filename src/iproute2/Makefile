@@ -18,6 +18,7 @@ $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 	git clean -xfdf
 	git checkout $(IPROUTE2_TAG)
 	git reset --hard $(IPROUTE2_TAG)
+	stg branch --delete --force $(STG_BRANCH) 2>/dev/null || true
 	git branch -D $(IPROUTE2_BRANCH) 2>/dev/null || true
 	git checkout -b $(IPROUTE2_BRANCH) $(IPROUTE2_TAG)
 
@@ -28,7 +29,7 @@ $(addprefix $(DEST)/, $(MAIN_TARGET)): $(DEST)/% :
 
 	# Apply SONiC patches via stg
 	stg branch --create $(STG_BRANCH) HEAD
-	stg import -s ../patch/series
+	if grep -q '[^[:space:]]' ../patch/series 2>/dev/null; then stg import -s ../patch/series; fi
 
 	# Update version to match SONiC naming convention
 	sed -i '1s/(.*)/($(IPROUTE2_VERSION_SONIC))/' debian/changelog
@@ -44,6 +45,7 @@ endif
 	git clean -xfdf
 	git checkout $(IPROUTE2_TAG)
 	git reset --hard $(IPROUTE2_TAG)
+	stg branch --delete --force $(STG_BRANCH) 2>/dev/null || true
 	git branch -D $(IPROUTE2_BRANCH) 2>/dev/null || true
 	popd
 
