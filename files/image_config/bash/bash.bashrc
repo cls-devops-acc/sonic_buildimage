@@ -28,6 +28,12 @@ PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
 #    ;;
 #esac
 
+# cli-client: pre-fork daemon avoids Python interpreter startup overhead.
+# First call starts the daemon in background and runs normally; subsequent calls are fast.
+if command -v cli-client &>/dev/null; then
+    show() { cli-client show "$@"; }
+fi
+
 # enable bash completion in interactive shells
 if ! shopt -oq posix; then
     if [ -f /usr/share/bash-completion/bash_completion ]; then
