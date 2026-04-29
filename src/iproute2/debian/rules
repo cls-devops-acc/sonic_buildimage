@@ -1,0 +1,26 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/default.mk
+
+ifneq ($(DEB_BUILD_GNU_TYPE),$(DEB_HOST_GNU_TYPE))
+	export CC=$(DEB_HOST_GNU_TYPE)-gcc
+	export HOSTCC=gcc
+	export PKG_CONFIG=$(DEB_HOST_GNU_TYPE)-pkg-config
+endif
+
+export KERNEL_INCLUDE=./include
+export NETNS_RUN_DIR=/run/netns
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	dh_auto_configure -- --color=auto
+
+override_dh_auto_test:
+
+override_dh_install:
+	dh_install -Xifstat.8
+
+override_dh_auto_install:
+	dh_auto_install --destdir $(CURDIR)/debian/tmp/
