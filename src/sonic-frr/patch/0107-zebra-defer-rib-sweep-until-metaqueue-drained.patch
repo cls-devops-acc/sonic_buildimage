@@ -1,0 +1,48 @@
+From 397cebed43de5c46509f82a70c045dafd73d7b29 Mon Sep 17 00:00:00 2001
+From: Deepak Singhal <deepsinghal@microsoft.com>
+Date: Thu, 30 Apr 2026 05:46:10 +0000
+Subject: [PATCH] zebra: defer RIB sweep until metaqueue is drained
+
+When zebra starts without -K (graceful_restart=0), the sweep timer fires
+with 0-second delay but the metaqueue work_queue has a 10ms batching
+hold (ZEBRA_RIB_PROCESS_HOLD_TIME). This causes the sweep to walk an
+empty RIB and miss stale routes that are still queued in the metaqueue.
+
+Defer the sweep if the metaqueue still has pending entries, rescheduling
+with 2x the hold time (20ms) to ensure routes are processed into the
+RIB before sweeping.
+
+Fixes: https://github.com/sonic-net/sonic-buildimage/issues/27012
+
+Signed-off-by: Deepak Singhal <deepsinghal@microsoft.com>
+---
+ zebra/zebra_rib.c | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/zebra/zebra_rib.c b/zebra/zebra_rib.c
+index 2b09fa9a96..457cd923ac 100644
+--- a/zebra/zebra_rib.c
++++ b/zebra/zebra_rib.c
+@@ -5018,6 +5018,19 @@ void rib_sweep_route(struct event *t)
+ 	struct vrf *vrf;
+ 	struct zebra_vrf *zvrf;
+ 
++	/* Defer sweep if the metaqueue still has entries pending processing.
++	 * The metaqueue work_queue uses a 10ms hold time, so routes read from
++	 * the kernel may not yet be in the RIB when sweep fires at startup.
++	 */
++	if (zrouter.mq->size > 0) {
++		zlog_info("RIB sweep deferred: metaqueue has %u entries pending",
++			  zrouter.mq->size);
++		event_add_timer_msec(zrouter.master, rib_sweep_route, NULL,
++				     ZEBRA_RIB_PROCESS_HOLD_TIME * 2,
++				     &zrouter.t_rib_sweep);
++		return;
++	}
++
+ 	zrouter.rib_sweep_time = monotime(NULL);
+ 	/* TODO: Change to debug */
+ 	zlog_info("Sweeping the RIB for stale routes...");
+-- 
+2.34.1
+
