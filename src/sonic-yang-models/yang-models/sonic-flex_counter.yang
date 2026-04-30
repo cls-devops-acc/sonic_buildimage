@@ -443,7 +443,7 @@ module sonic-flex_counter {
                     description "Per-queue WRED/ECN counter polling interval in milliseconds";
                     type poll_interval;
                 }
-            }
+			}
 
             container WRED_ECN_PORT {
                 description "Polling configuration for per-port WRED and ECN marking counters";
